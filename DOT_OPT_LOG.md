@@ -12,3 +12,6 @@
   - Patched built CLI round-trip is correct: one synthetic finding points back to the exact input README with empty URL query and fragment. Safe fixture exit 0; intentionally unsafe fixture exit 1; --output produced valid SARIF 2.1.0 from the synthetic fixture.
   - npm run pack:dry passed (57 files). git diff --check passed; exactly the two listed tracked files changed, no untracked source files. No push, no release, no CI changes; no real user data/service used. Not run on other Node majors or on live GitHub Code Scanning.
 - Next: review the isolated diff, avoid overlapping open PRs, and investigate only reproducible remaining issues. No main update, deployment, release, CI edit or deletion.
+
+## 2026-12-25 — fix(cli): run the installed binary through package-manager links
+- Installed npm CLI now executes through canonical linked paths while imports remain silent. Offline npm pack/install confirmed real .bin and npm exec; version/help, JSON, SARIF and exit codes 0/1/2. Baseline 20 tests, new failure reproduced, final 21/21, lint/build/pack checks passed. Linux Node 24 only; Windows not executed.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   formatJsonReport,
   formatSarifReport,
@@ -242,7 +242,19 @@ const defaultIo: CliIo = {
   stderr: (value) => process.stderr.write(value)
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function isCliEntrypoint(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    // Package managers can invoke the executable through a node_modules/.bin symlink.
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    // Library consumers (for example node -e) need not have an on-disk entry script.
+    return false;
+  }
+}
+
+if (isCliEntrypoint()) {
   runCli(process.argv.slice(2))
     .then((code) => {
       process.exitCode = code;
