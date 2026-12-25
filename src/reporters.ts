@@ -121,7 +121,8 @@ function toSarifResult(finding: Finding) {
       {
         physicalLocation: {
           artifactLocation: {
-            uri: finding.filePath
+            // Encode segments separately so filenames cannot become URI queries or fragments.
+            uri: finding.filePath.split("/").map(encodeURIComponent).join("/")
           },
           region: {
             startLine: Math.max(finding.line, 1)

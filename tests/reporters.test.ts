@@ -51,6 +51,24 @@ describe("reporters", () => {
     expect(report.runs[0].results[0].ruleId).toBe("mcp-token-in-args");
   });
 
+  test.each([
+    ["docs/team/README.md", "docs/team/README.md"],
+    ["文档 #1?100%/README.md", "%E6%96%87%E6%A1%A3%20%231%3F100%25/README.md"],
+    ["docs/%2F/AGENTS.md", "docs/%252F/AGENTS.md"]
+  ])("preserves the file path %s as a relative SARIF URI", (filePath, expected) => {
+    const report = JSON.parse(formatSarifReport({
+      ...result,
+      findings: [{ ...result.findings[0], filePath }]
+    }));
+    const uri = report.runs[0].results[0].locations[0].physicalLocation.artifactLocation.uri;
+    expect(uri).toBe(expected);
+
+    const resolved = new URL(uri, "https://example.invalid/repo/");
+    expect(resolved.search).toBe("");
+    expect(resolved.hash).toBe("");
+    expect(decodeURIComponent(resolved.pathname)).toBe(`/repo/${filePath}`);
+  });
+
   test("compares fail-on severity thresholds", () => {
     expect(shouldFailForSeverity(result, "critical")).toBe(true);
     expect(shouldFailForSeverity(result, "high")).toBe(true);
